@@ -134,7 +134,7 @@ hl.env("QT_STYLE_OVERRIDE", "breeze6")
 hl.config({
         general = {
             gaps_in  = 2,
-            gaps_out = 10,
+            gaps_out = 2,
             border_size = 2,
             col = {
                 active_border   = { colors = {"rgba(ff3b30ee)", "rgba(ffffff33)", "rgba(ff3b30ee)", "rgba(ffffff33)"}, angle = 45 },
@@ -341,6 +341,9 @@ hl.bind(mainMod .. " + I", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "down" }))
 hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
+
+-- Lock screen (SUPER + SHIFT + X) -> triggers the bar's lockscreen via /tmp/qs-lock
+hl.bind("SUPER + SHIFT + X", hl.dsp.exec_cmd("touch /tmp/qs-lock"))
 
 -- Next workspace ID, spawns empty workspace if needed (SUPER + SHIFT + L)
 hl.bind("SUPER + SHIFT + L", hl.dsp.focus({ workspace = "+1" }))
