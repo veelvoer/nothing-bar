@@ -1,0 +1,20 @@
+/* =====================================================================
+   Nothing OS content theme for Firefox
+   Pure black with red dot-grid on blank/newtab pages
+   ===================================================================== */
+
+@-moz-document url(about:blank), url(about:newtab), url(about:home) {
+  html, body {
+    background: #000000 !important;
+    color: #ffffff !important;
+  }
+
+  body {
+    background-image: radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1px) !important;
+    background-size: 20px 20px !important;
+  }
+}
+
+@-moz-document url(about:blank) {
+  * { background: #000000 !important; }
+}

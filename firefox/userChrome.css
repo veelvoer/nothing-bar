@@ -1,0 +1,150 @@
+/* =====================================================================
+   Nothing OS theme for Firefox — generated for Nothing OS palette
+   Pure black chrome, dot-grid hints, red #ff3b30 accent
+   ===================================================================== */
+
+/* --- Toolbox: pure black, hairline red underline --- */
+#navigator-toolbox {
+  background: #000000 !important;
+  border-bottom: 1px solid rgba(255, 59, 48, 0.28) !important;
+}
+
+#nav-bar,
+#TabsToolbar,
+#PersonalToolbar {
+  background: #050507 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* --- Tabs: flat dark pills, active = white pill w/ black text --- */
+.tabbrowser-tab {
+  color: #a5a5ad !important;
+  font-family: "JetBrainsMono Nerd Font", monospace !important;
+  font-size: 12px !important;
+  letter-spacing: 0.02em !important;
+}
+
+.tabbrowser-tab:hover {
+  background: #0a0a0d !important;
+  color: #ffffff !important;
+}
+
+.tab-background {
+  border-radius: 999px !important;
+  margin: 4px 3px !important;
+  border: 1px solid #22222a !important;
+  background: transparent !important;
+}
+
+.tab-background[selected] {
+  background: #f5f5f7 !important;
+  border-color: #f5f5f7 !important;
+  box-shadow: 0 0 14px rgba(255, 59, 48, 0.45), 0 2px 8px rgba(0, 0, 0, 0.8) !important;
+}
+
+.tabbrowser-tab[selected] {
+  color: #000000 !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+}
+
+.tabbrowser-tab[selected] .tab-label {
+  color: #000000 !important;
+}
+
+.tabbrowser-tab[selected] .tab-close-button {
+  color: #000000 !important;
+  fill: #000000 !important;
+  opacity: 1 !important;
+}
+
+/* --- URL bar: black pill with red focus ring --- */
+#urlbar-background {
+  background: #000000 !important;
+  border: 1px solid #22222a !important;
+  border-radius: 999px !important;
+}
+
+#urlbar[focused] #urlbar-background {
+  border-color: #ff3b30 !important;
+  box-shadow: 0 0 0 2px rgba(255, 59, 48, 0.18) !important;
+}
+
+#urlbar, .urlbar-input {
+  color: #ffffff !important;
+}
+
+#searchbar {
+  background: #000000 !important;
+  border: 1px solid #22222a !important;
+  border-radius: 999px !important;
+  color: #ffffff !important;
+}
+
+/* --- Dropdowns / panels --- */
+menupopup, .panel-arrowcontent, .panelview, .PanelUI-subView {
+  background: #050507 !important;
+  color: #ffffff !important;
+  border: 1px solid #22222a !important;
+}
+
+menu, menuitem {
+  color: #ffffff !important;
+}
+
+menu:hover, menuitem:hover, .subviewbutton:hover {
+  background: rgba(255, 59, 48, 0.14) !important;
+}
+
+/* --- Popup highlight (autocomplete) --- */
+.autocomplete-richlistbox {
+  background: #050507 !important;
+  color: #ffffff !important;
+}
+
+.autocomplete-richlistitem[selected] {
+  background: rgba(255, 59, 48, 0.14) !important;
+}
+
+/* --- Scrollbars: red thumb on black --- */
+scrollbar {
+  scrollbar-color: #ff3b30 #000000 !important;
+  scrollbar-width: thin !important;
+}
+
+/* --- Theme variables --- */
+:root {
+  --toolbar-bgcolor: #050507 !important;
+  --toolbar-field-background-color: #000000 !important;
+  --toolbar-field-color: #ffffff !important;
+  --toolbar-field-border-color: #22222a !important;
+  --toolbar-field-focus-background-color: #000000 !important;
+  --toolbar-field-focus-color: #ffffff !important;
+  --toolbar-field-focus-border-color: #ff3b30 !important;
+  --autocomplete-popup-background: #050507 !important;
+  --autocomplete-popup-color: #ffffff !important;
+  --autocomplete-popup-highlight-background: rgba(255, 59, 48, 0.14) !important;
+  --lwt-toolbar-bgcolor: #050507 !important;
+  --lwt-text-color: #ffffff !important;
+  --lwt-accent-color: #000000 !important;
+  --chrome-content-separator-color: #16161a !important;
+}
+
+/* --- New tab: black bg, red dot-grid --- */
+@-moz-document url(about:blank), url(about:newtab), url(about:home) {
+  html, body {
+    background: #000000 !important;
+    color: #ffffff !important;
+  }
+
+  body::before {
+    content: "" !important;
+    position: fixed !important;
+    inset: 0 !important;
+    background-image: radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1px) !important;
+    background-size: 20px 20px !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+  }
+}
