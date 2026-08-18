@@ -1,0 +1,123 @@
+* {
+    bg:       #000000;
+    fg:       #ffffff;
+    input-bg: #0a0a0d;
+    muted:    #7e7e86;
+    sel:      rgba(255, 59, 48, 15%);
+    accent:   #ff3b30;
+    card:     rgba(0, 0, 0, 94%);
+    border:   #22222a;
+}
+
+window {
+    width: 400;
+    location: 0;
+    xoffset: 0;
+    yoffset: 0;
+    anchor: center;
+    background-color: var(card);
+    background-image: url("/home/warre/.config/rofi/dots.png", both);
+    border-radius: 16px;
+    border-color: var(border);
+    border: 1px;
+    padding: 10;
+    font: "JetBrainsMono Nerd Font 11";
+}
+
+mainbox {
+    border: 0;
+    padding: 0;
+    background-color: transparent;
+    border-radius: 16px;
+}
+
+inputbar {
+    background-color: var(input-bg);
+    border-radius: 999px;
+    border: 1px;
+    border-color: var(border);
+    padding: 8 14;
+    spacing: 8;
+    children: [ "entry" ];
+}
+
+entry {
+    text-color: var(fg);
+    placeholder-color: var(muted);
+    placeholder: "Search...";
+    cursor: text;
+}
+
+listview {
+    spacing: 6;
+    padding: 10 0 0 0;
+    border: 0;
+    scrollbar: false;
+    dynamic: true;
+    columns: 1;
+    lines: 7;
+}
+
+element {
+    border-radius: 999px;
+    padding: 8px 14px;
+    spacing: 10;
+    border: 0;
+    background-color: transparent;
+}
+
+element normal.normal {
+    background-color: transparent;
+    text-color: var(fg);
+}
+
+element alternate.normal {
+    background-color: transparent;
+    text-color: var(fg);
+}
+
+element selected.normal {
+    background-color: var(sel);
+    text-color: var(fg);
+    border: 1px;
+    border-color: rgba(255, 59, 48, 35%);
+}
+
+element selected.alternate {
+    background-color: var(sel);
+    text-color: var(fg);
+    border: 1px;
+    border-color: rgba(255, 59, 48, 35%);
+}
+
+element-icon {
+    size: 1.3em;
+    background-color: transparent;
+    vertical-align: 0.5;
+}
+
+element-text {
+    background-color: transparent;
+    text-color: var(fg);
+    vertical-align: 0.5;
+    highlight: inherit;
+}
+
+prompt, textbox-prompt-colon, overlay, num-filtered-rows, textbox-num-sep, num-rows, case-indicator {
+    enabled: false;
+}
+
+configuration {
+    modes: "drun";
+    show-icons: true;
+    icon-theme: "Tela-circle-black-dark";
+    terminal: "kitty";
+    case-sensitive: false;
+    matching: "normal";
+    sort: true;
+    disable-history: false;
+    cycle: true;
+    click-to-exit: true;
+    fixed-num-lines: false;
+    lines: 7;
+}

@@ -5,8 +5,8 @@ Nothing OS-style desktop theme: a Quickshell bar, Hyprland window borders, wallp
 ## Contents
 
 - `quickshell/shell.qml` — Quickshell top bar with Nothing OS aesthetics:
-  - 5 persistent workspace pills with a white orb morph animation on desktop switch
-  - Clock, WiFi, Bluetooth, and power popups
+  - Workspace pills with a white orb morph animation on desktop switch
+  - Clock (with scrollable month calendar), WiFi, Bluetooth, and power popups
   - JetBrainsMono Nerd Font, dot-grid background, red `#ff3b30` accents
 
 - `hyprland/hyprland.lua` — Hyprland config with the red/white gradient active border, rounded corners, and border pop animation
@@ -16,6 +16,11 @@ Nothing OS-style desktop theme: a Quickshell bar, Hyprland window borders, wallp
 
 - `firefox/userChrome.css` — Firefox UI theming (tabs, toolbar, color accents)
 - `firefox/userContent.css` — Firefox new-tab / web content theming
+
+- `rofi/config.rasi` — Rofi launcher styled with the Nothing OS dot-grid background and palette
+- `rofi/dots.png` — Dot-grid background image used by the rofi theme
+
+- `kitty/kitty.conf` — Kitty terminal with the Nothing OS palette and red beam cursor
 
 ## Install
 
@@ -28,6 +33,9 @@ ln -sf $(pwd)/hyprland/overrides.conf    ~/.config/hypr/overrides.conf
 ln -sf $(pwd)/wallpaper/nothing.jpg      ~/Pictures/NordWallpapers/nothing.jpg
 ln -sf $(pwd)/firefox/userChrome.css     ~/.config/mozilla/firefox/<profile>/chrome/userChrome.css
 ln -sf $(pwd)/firefox/userContent.css    ~/.config/mozilla/firefox/<profile>/chrome/userContent.css
+ln -sf $(pwd)/rofi/config.rasi           ~/.config/rofi/config.rasi
+ln -sf $(pwd)/rofi/dots.png              ~/.config/rofi/dots.png
+ln -sf $(pwd)/kitty/kitty.conf           ~/.config/kitty/kitty.conf
 ```
 
 ## Dependencies

@@ -482,18 +482,21 @@ PanelWindow {
         implicitHeight: calBody.implicitHeight + 28
 
         property var now: new Date()
-        property int daysIn: new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
-        property int mondayStart: (new Date(now.getFullYear(), now.getMonth(), 1).getDay() + 6) % 7
+        property int monthOffset: 0
+        property var viewDate: new Date(now.getFullYear(), now.getMonth() + monthOffset, 1)
+        property int daysIn: new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 0).getDate()
+        property int mondayStart: (new Date(viewDate.getFullYear(), viewDate.getMonth(), 1).getDay() + 6) % 7
         property int gridDays: 42
         property var dayNames: ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
         property var dayCells: {
             const cells = [];
             for (let i = 0; i < gridDays; i++) {
                 const dayNum = i - mondayStart + 1;
+                const inMonth = dayNum >= 1 && dayNum <= daysIn;
                 cells.push({
-                    day: dayNum,
-                    inMonth: dayNum >= 1 && dayNum <= daysIn,
-                    isToday: dayNum === now.getDate(),
+                    day: inMonth ? dayNum : "",
+                    inMonth,
+                    isToday: monthOffset === 0 && dayNum === now.getDate(),
                     isSunday: (i + 1) % 7 === 0
                 });
             }
@@ -533,13 +536,53 @@ PanelWindow {
                 anchors.margins: 14
                 spacing: 10
 
-                Text {
-                    text: Qt.formatDateTime(calPop.now, "MMMM yyyy")
-                    color: bar.text
-                    font.pixelSize: 11
-                    font.bold: true
-                    font.family: bar.ff
+                Row {
                     anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 10
+
+                    Text {
+                        text: "‹"
+                        width: 16
+                        height: 14
+                        verticalAlignment: Text.AlignVCenter
+                        horizontalAlignment: Text.AlignHCenter
+                        color: calPop.monthOffset <= 0 ? bar.muted : bar.text
+                        font.pixelSize: 12
+                        font.family: bar.ff
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: if (calPop.monthOffset > -1200) calPop.monthOffset--
+                        }
+                    }
+
+                    Text {
+                        text: Qt.formatDateTime(calPop.viewDate, "MMMM yyyy")
+                        color: bar.text
+                        font.pixelSize: 11
+                        font.bold: true
+                        font.family: bar.ff
+                        width: 100
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+
+                    Text {
+                        text: "›"
+                        width: 16
+                        height: 14
+                        verticalAlignment: Text.AlignVCenter
+                        horizontalAlignment: Text.AlignHCenter
+                        color: calPop.monthOffset >= 1200 ? bar.muted : bar.text
+                        font.pixelSize: 12
+                        font.family: bar.ff
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: if (calPop.monthOffset < 1200) calPop.monthOffset++
+                        }
+                    }
                 }
 
                 Rectangle {
