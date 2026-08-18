@@ -63,6 +63,11 @@ PanelWindow {
         property string accent: "red"
         property real size: 1.0
         property string radius: "md"
+        property string clockFormat: "24h"
+        property bool showDate: true
+        property string fontFamily: "JetBrainsMono Nerd Font"
+        property real fontSize: 1.0
+        property string workspaceCount: "5" 
         property int opacity: 92
         property bool dots: true
         property bool showLogo: true
@@ -84,6 +89,7 @@ PanelWindow {
             showPwr: s.showPwr, anim: s.anim, pin: s.pin
         };
         bar.run("mkdir -p ~/.config/quickshell && echo '" + JSON.stringify(obj) + "' > ~/.config/quickshell/settings.json");
+        initTheme(s.accent);
     }
 
     Process {
@@ -110,15 +116,70 @@ PanelWindow {
     // ─── Lockscreen state ───
     property bool locked: false
     property string lockPin: ""
+    property string storedPassword: readPasswordFile()
+    property bool usePassword: false
     property bool lockErr: false
     function lock() { bar.close(); bar.visible = false; locked = true; lockPin = ""; lockErr = false }
     function unlock() { locked = false; bar.visible = true; lockPin = ""; lockErr = false }
-    function tryUnlock() {
-        if (bar.set.pin === "" || bar.lockPin === bar.set.pin) bar.unlock();
-        else { lockErr = true; lockPin = "" }
-    }
+    function readPasswordFile() {
+    var result = "";
+    try {
+        var f = new File("file:///home/warre/.config/quickshell/password");
+        if (f.exists) {
+            var s = f.read();
+            result = s.dataAsString().replace("\n", "");
+        }
+    } catch (e) {}
+    return result;
+}
 
-    // Poll for external lock trigger (e.g. a hyprland keybind touching /tmp/qs-lock)
+function savePasswordFile(password) {
+    try {
+        var f = new File("file:///home/warre/.config/quickshell/password");
+        f.writeText(password + "\n");
+    } catch (e) {}
+}
+
+function accentHex(accent) {
+    var accentMap = {red: "#ff3b30", green: "#30d158", blue: "#4aa8ff", orange: "#ff9f0a", purple: "#bf5af2", white: "#ffffff"};
+    return accent in accentMap ? accentMap[accent] : accent;
+}
+
+function updateKittyAccent(accentHex) {
+    var kittyPath = "/home/warre/.config/kitty/kitty.conf";
+    var f = new File("file:///home/warre/.config/kitty/kitty.conf");
+    var content = f.read();
+    content = content.replace("color1 #ff3b30", "color1 " + accentHex);
+    f.writeText(content);
+}
+
+function updateFirefoxAccent(accentHex) {
+    var firefoxPath = "/home/warre/.config/mozilla/firefox/0lxo1cys.default-release/chrome/userChrome.css";
+    try {
+        var f = new File("file:///home/warre/.config/mozilla/firefox/0lxo1cys.default-release/chrome/userChrome.css");
+        if (f.exists) {
+            var content = f.read();
+            content = content.replace(/#ff3b30/g, accentHex);
+            f.writeText(content);
+        }
+    } catch (e) {}
+}
+
+function updateHyprlandBorder(accentHex) {
+    bar.run("hyprctl keyword general:col.active_border " + accentHex);
+    bar.run("hyprctl reload");
+}
+
+function initTheme(accent) {
+    var hex = accentHex(accent);
+    updateKittyAccent(hex);
+    updateFirefoxAccent(hex);
+    updateHyprlandBorder(hex);
+}
+
+
+
+// Poll for external lock trigger (e.g. a hyprland keybind touching /tmp/qs-lock)
     Process {
         id: lockCheck
         command: ["sh", "-c", "test -f /tmp/qs-lock && echo LOCK"]
@@ -547,7 +608,10 @@ PanelWindow {
                         Text {
                             id: clockLabel
                             anchors.centerIn: parent
-                            text: Qt.formatDateTime(clock.date, "HH:mm")
+                            text: bar.set.clockFormat === "12h" 
+                                ? Qt.formatDateTime(clock.date, "hh:mm:ss AP")
+                                : Qt.formatDateTime(clock.date, "HH:mm")
+                                + (bar.set.showDate ? " " + Qt.formatDateTime(clock.date, "dddd, MMMM d") : "")
                             color: bar.text
                             font.pixelSize: bar.fs(13)
                             font.weight: Font.DemiBold
@@ -1570,12 +1634,21 @@ PanelWindow {
                         label: "Workspaces"
                         SetToggle { on: bar.set.showWorkspaces; onToggled: (v) => { bar.set.showWorkspaces = v; bar.saveSettings() } }
                     }
-                    SetRow {
-                        label: "Clock"
-                        SetToggle { on: bar.set.showClock; onToggled: (v) => { bar.set.showClock = v; bar.saveSettings() } }
-                    }
-                    SetRow {
-                        label: "WiFi"
+SetRow {
+                    label: "Clock"
+                    SetToggle { on: bar.set.showClock; onToggled: (v) => { bar.set.showClock = v; bar.saveSettings() } }
+                }
+                SetRow {
+                    label: "Clock format"
+                    SetChoice { label: "24h";   selected: bar.set.clockFormat !== "12h"; onChosen: { bar.set.clockFormat = "24h"; bar.saveSettings() } }
+                    SetChoice { label: "12h";   selected: bar.set.clockFormat === "12h"; onChosen: { bar.set.clockFormat = "12h"; bar.saveSettings() } }
+                }
+                SetRow {
+                    label: "Show date"
+                    SetToggle { on: bar.set.showDate; onToggled: (v) => { bar.set.showDate = v; bar.saveSettings() } }
+                }
+                SetRow {
+                    label: "WiFi"
                         SetToggle { on: bar.set.showWifi; onToggled: (v) => { bar.set.showWifi = v; bar.saveSettings() } }
                     }
                     SetRow {
@@ -1586,10 +1659,35 @@ PanelWindow {
                         label: "Power"
                         SetToggle { on: bar.set.showPwr; onToggled: (v) => { bar.set.showPwr = v; bar.saveSettings() } }
                     }
-                    SetRow {
-                        label: "Dot grid"
-                        SetToggle { on: bar.set.dots; onToggled: (v) => { bar.set.dots = v; bar.saveSettings() } }
-                    }
+SetRow {
+                    label: "Use password"
+                SetRow {
+                    label: "Font size"
+                    SetChoice { label: "SMALL";   selected: bar.set.fontSize === 0.85; onChosen: { bar.set.fontSize = 0.85; bar.saveSettings() } }
+                    SetChoice { label: "DEFAULT"; selected: bar.set.fontSize === 1.0;  onChosen: { bar.set.fontSize = 1.0;  bar.saveSettings() } }
+                    SetChoice { label: "LARGE";   selected: bar.set.fontSize === 1.2;  onChosen: { bar.set.fontSize = 1.2;  bar.saveSettings() } }
+                }
+                SetRow {
+                    label: "Workspace count"
+                    SetChoice { label: "3";     selected: bar.set.workspaceCount === "3"; onChosen: { bar.set.workspaceCount = "3"; bar.saveSettings() } }
+                    SetChoice { label: "5";     selected: bar.set.workspaceCount === "5"; onChosen: { bar.set.workspaceCount = "5"; bar.saveSettings() } }
+                    SetChoice { label: "7";     selected: bar.set.workspaceCount === "7"; onChosen: { bar.set.workspaceCount = "7"; bar.saveSettings() } }
+                }
+                SetRow {
+                    label: "Accent color"
+                    SetChoice { label: "RED";     selected: bar.set.accent === "red"; onChosen: { bar.set.accent = "red"; bar.saveSettings() } }
+                    SetChoice { label: "GREEN";   selected: bar.set.accent === "green"; onChosen: { bar.set.accent = "green"; bar.saveSettings() } }
+                    SetChoice { label: "BLUE";    selected: bar.set.accent === "blue"; onChosen: { bar.set.accent = "blue"; bar.saveSettings() } }
+                    SetChoice { label: "ORANGE";  selected: bar.set.accent === "orange"; onChosen: { bar.set.accent = "orange"; bar.saveSettings() } }
+                    SetChoice { label: "PURPLE";  selected: bar.set.accent === "purple"; onChosen: { bar.set.accent = "purple"; bar.saveSettings() } }
+                    SetChoice { label: "WHITE";   selected: bar.set.accent === "white"; onChosen: { bar.set.accent = "white"; bar.saveSettings() } }
+                }
+                    SetToggle { on: bar.set.usePassword; onToggled: (v) => { bar.set.usePassword = v; bar.saveSettings() } }
+                }
+                SetRow {
+                    label: "Dot grid"
+                    SetToggle { on: bar.set.dots; onToggled: (v) => { bar.set.dots = v; bar.saveSettings() } }
+                }
 
                     Rectangle { width: parent.width; height: 1; color: bar.line2 }
 
@@ -1706,7 +1804,7 @@ PanelWindow {
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatDateTime(clock.date, "HH:mm")
+                    text: bar.set.clockFormat === "12h" ? Qt.formatDateTime(clock.date, "hh:mm:ss AP") : Qt.formatDateTime(clock.date, "HH:mm") + (bar.set.showDate ? " " + Qt.formatDateTime(clock.date, "dddd, MMMM d") : "")
                     color: bar.text
                     font.pixelSize: bar.fs(64)
                     font.weight: Font.Light
@@ -1715,7 +1813,7 @@ PanelWindow {
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatDateTime(clock.date, "dddd, MMMM d")
+                    text: bar.set.clockFormat === "12h" ? Qt.formatDateTime(clock.date, "dddd, MMMM d") : Qt.formatDateTime(clock.date, "dddd, MMMM d")
                     color: bar.muted
                     font.pixelSize: bar.fs(12)
                     font.family: bar.ff
@@ -1777,12 +1875,33 @@ PanelWindow {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
                                     if (modelData === "⌫") bar.lockPin = bar.lockPin.slice(0, -1);
-                                    else if (modelData === "OK") bar.tryUnlock();
+                                    else if (modelData === "OK") {
+                                        if (bar.usePassword) {
+                                            if (bar.storedPassword === "") {
+                                                bar.storedPassword = bar.lockPin;
+                                                savePasswordFile(bar.lockPin);
+                                                bar.unlock();
+                                            } else if (bar.storedPassword === bar.lockPin) {
+                                                bar.unlock();
+                                            } else {
+                                                bar.lockErr = true; bar.lockPin = ""
+                                            }
+                                        } else {
+                                            if (bar.set.pin === "") bar.unlock();
+                                            else {
+                                                bar.lockPin += modelData;
+                                                if (bar.lockPin.length >= 6) bar.unlock();
+                                            }
+                                        }
+                                    }
                                     else {
-                                        if (bar.set.pin === "") bar.unlock();
+                                        if (modelData === "⌫") bar.lockPin = bar.lockPin.slice(0, -1);
                                         else {
-                                            bar.lockPin += modelData;
-                                            if (bar.lockPin.length >= 6) bar.tryUnlock();
+                                            if (bar.set.pin === "") bar.unlock();
+                                            else {
+                                                bar.lockPin += modelData;
+                                                if (bar.lockPin.length >= 6) bar.unlock();
+                                            }
                                         }
                                     }
                                 }
@@ -1808,4 +1927,49 @@ PanelWindow {
             }
         }
     }
+
+
+                // MASSIVE CUSTOMIZATION PAGE
+                // ==========================
+                
+                SetRow {
+                    label: "Panel Style"
+                    SetChoice { label: "Default";   selected: bar.set.panelStyle === "default"; onChosen: { bar.set.panelStyle = "default"; bar.saveSettings() } }
+                    SetChoice { label: "Minimal";   selected: bar.set.panelStyle === "minimal"; onChosen: { bar.set.panelStyle = "minimal"; bar.saveSettings() } }
+                    SetChoice { label: "Floating";  selected: bar.set.panelStyle === "floating"; onChosen: { bar.set.panelStyle = "floating"; bar.saveSettings() } }
+                }
+                SetRow {
+                    label: "Dot Grid Density"
+                    SetChoice { label: "Tight";     selected: bar.set.dotDensity === "tight"; onChosen: { bar.set.dotDensity = "tight"; bar.saveSettings() } }
+                    SetChoice { label: "Normal";    selected: bar.set.dotDensity === "normal"; onChosen: { bar.set.dotDensity = "normal"; bar.saveSettings() } }
+                    SetChoice { label: "Spacious";  selected: bar.set.dotDensity === "spacious"; onChosen: { bar.set.dotDensity = "spacious"; bar.saveSettings() } }
+                }
+                SetRow {
+                    label: "Separator Style"
+                    SetChoice { label: "None";      selected: bar.set.separator === "none"; onChosen: { bar.set.separator = "none"; bar.saveSettings() } }
+                    SetChoice { label: "Line";      selected: bar.set.separator === "line"; onChosen: { bar.set.separator = "line"; bar.saveSettings() } }
+                    SetChoice { label: "Dot";       selected: bar.set.separator === "dot"; onChosen: { bar.set.separator = "dot"; bar.saveSettings() } }
+                }
+                SetRow {
+                    label: "Mouse Action"
+                    SetChoice { label: "Focus";     selected: bar.set.mouseAction === "focus"; onChosen: { bar.set.mouseAction = "focus"; bar.saveSettings() } }
+                    SetChoice { label: "Activate";  selected: bar.set.mouseAction === "activate"; onChosen: { bar.set.mouseAction = "activate"; bar.saveSettings() } }
+                    SetChoice { label: "None";      selected: bar.set.mouseAction === "none"; onChosen: { bar.set.mouseAction = "none"; bar.saveSettings() } }
+                }
+                SetRow {
+                    label: "Behavior"
+                    SetChoice { label: "Smart";     selected: bar.set.behavior === "smart"; onChosen: { bar.set.behavior = "smart"; bar.saveSettings() } }
+                    SetChoice { label: "Classic";   selected: bar.set.behavior === "classic"; onChosen: { bar.set.behavior = "classic"; bar.saveSettings() } }
+                    SetChoice { label: "Minimal";   selected: bar.set.behavior === "minimal"; onChosen: { bar.set.behavior = "minimal"; bar.saveSettings() } }
+                }
+                
+                // Appearance presets
+                SetRow {
+                    label: "Theme Preset"
+                    SetChoice { label: "Default";     selected: bar.set.themePreset === "default"; onChosen: { bar.set.themePreset = "default"; bar.saveSettings() } }
+                    SetChoice { label: "Dark";        selected: bar.set.themePreset === "dark"; onChosen: { bar.set.themePreset = "dark"; bar.saveSettings() } }
+                    SetChoice { label: "Neon";        selected: bar.set.themePreset === "neon"; onChosen: { bar.set.themePreset = "neon"; bar.saveSettings() } }
+                    SetChoice { label: "High Contrast"; selected: bar.set.themePreset === "highcontrast"; onChosen: { bar.set.themePreset = "highcontrast"; bar.saveSettings() } }
+                }
+
 }
