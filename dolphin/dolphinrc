@@ -1,0 +1,57 @@
+[General]
+Version=202
+ViewPropsTimestamp=2026,7,30,19,50,0.0
+
+[KFileDialog Settings]
+Automatically select filename excluded=true
+Icon Size=24
+Places Icons Auto-resize=false
+Places Icons Static Size=22
+Recent Files Maximum=30
+Show Inline Progress=true
+Show Speedbar=true
+Sort by=Name
+Sort order=0
+View Mode=DetailTree
+
+[MainWindow]
+Active View=0
+D1 Splitter=220,500
+Height 1080=1080
+MenuBar=Disabled
+Pos=0,0
+Toolbar=false
+Width 1920=1920
+
+[PlacesPanel]
+Hidden Places=
+iconSize=22
+showMountedVolumes=true
+showRemoteVolumes=true
+showTrash=true
+
+[Power]
+SkipConfig=true
+
+[PreviewSettings]
+Plugins=appimagethumbnail,audiothumbnail,comicbookthumbnail,cursorthumbnail,fontthumbnail,imagethumbnail,jpegthumbnail,kraorathumbnail,opendocumentthumbnail,svgthumbnail,textthumbnail,windowsexethumbnail
+
+[Search]
+Also search in subfolders=true
+
+[Settings]
+NavigationBarDisabled=true
+ShowFullPathInTitlebar=true
+ShowSpaceInfo=false
+SpaceLimit=1024
+SplitView=true
+Version=2
+
+[StatusBar]
+ShowZoomSlider=false
+
+[Trash]
+ConfirmDeleting=true
+
+[UiSettings]
+ColorScheme=NothingOS

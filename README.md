@@ -5,12 +5,15 @@ Nothing OS-style desktop theme: a Quickshell bar, Hyprland window borders, wallp
 ## Contents
 
 - `quickshell/shell.qml` — Quickshell top bar with Nothing OS aesthetics:
-  - Workspace pills with a white orb morph animation on desktop switch
+  - Workspace pills that light up directly on switch (no orb morph animation)
   - Clock (with scrollable month calendar), WiFi, Bluetooth, and power popups
   - JetBrainsMono Nerd Font, dot-grid background, red `#ff3b30` accents
 
 - `hyprland/hyprland.lua` — Hyprland config with the red/white gradient active border, rounded corners, and border pop animation
 - `hyprland/overrides.conf` — Hyprland keyword overrides for the Nothing OS border theme
+
+- `dolphin/dolphinrc` — Dolphin file manager with the NothingOS color scheme, split view, and hidden menu bar
+- `fish/config.fish` — Terminal custom prompt: time + shortened path + git branch, green/red `●` dot for exit status
 
 - `wallpaper/nothing.jpg` — Nothing OS-style wallpaper (used by nord-theme-sync when the `nothing` theme is active)
 
@@ -30,6 +33,8 @@ Symlink or copy the files into place:
 ln -sf $(pwd)/quickshell/shell.qml       ~/.config/quickshell/shell.qml
 ln -sf $(pwd)/hyprland/hyprland.lua      ~/.dotfiles/config/hypr/hyprland.lua
 ln -sf $(pwd)/hyprland/overrides.conf    ~/.config/hypr/overrides.conf
+ln -sf $(pwd)/dolphin/dolphinrc          ~/.config/dolphinrc
+ln -sf $(pwd)/fish/config.fish           ~/.config/fish/config.fish
 ln -sf $(pwd)/wallpaper/nothing.jpg      ~/Pictures/NordWallpapers/nothing.jpg
 ln -sf $(pwd)/firefox/userChrome.css     ~/.config/mozilla/firefox/<profile>/chrome/userChrome.css
 ln -sf $(pwd)/firefox/userContent.css    ~/.config/mozilla/firefox/<profile>/chrome/userContent.css

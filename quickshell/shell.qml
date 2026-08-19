@@ -215,34 +215,7 @@ function initTheme(accent) {
         return null;
     }
 
-    // ─── Desktop switch white orb state ───
-    property int focusedWs: Hyprland.focusedWorkspace?.id ?? 1
-    property int prevFocusedWs: focusedWs
-    property bool morphing: false
-    property real morphT: 0
-    property real morphX1: bar.fs(13)
-    property real morphX2: bar.fs(13)
-    onFocusedWsChanged: {
-        if (focusedWs !== prevFocusedWs && focusedWs >= 1 && prevFocusedWs >= 1) {
-            morphX1 = (prevFocusedWs - 1) * bar.fs(30) + bar.fs(13);
-            morphX2 = (focusedWs - 1) * bar.fs(30) + bar.fs(13);
-            morphT = 0;
-            morphing = true;
-            morphAnim.restart();
-        }
-        prevFocusedWs = focusedWs;
-    }
-    onMorphTChanged: if (morphing) morphCanvas.requestPaint()
-
-    SequentialAnimation {
-        id: morphAnim
-        NumberAnimation {
-            target: bar; property: "morphT"; from: 0; to: 1
-            duration: 420
-            easing.type: Easing.OutQuart
-        }
-        ScriptAction { script: bar.morphing = false }
-    }
+    // ─── Workspace switch: no orb morph — active pill lights up directly ───
 
     SystemClock {
         id: clock
@@ -305,7 +278,7 @@ function initTheme(accent) {
         readonly property bool occupied: (w?.toplevels.values.length ?? 0) > 0
         readonly property bool urgent: w?.urgent ?? false
 
-        readonly property bool showActive: ws.focused && !bar.morphing
+        readonly property bool showActive: ws.focused
 
         implicitWidth: bar.fs(26)
         implicitHeight: bar.fs(22)
@@ -530,43 +503,6 @@ function initTheme(accent) {
                     Layout.alignment: Qt.AlignVCenter
                     Layout.preferredWidth: 5 * bar.fs(30) - bar.fs(4)
                     Layout.preferredHeight: bar.fs(22)
-
-                    Canvas {
-                        id: morphCanvas
-                        anchors.fill: parent
-                        visible: bar.morphing
-                        onVisibleChanged: if (visible) requestPaint()
-                        onPaint: {
-                            if (!bar.morphing) return;
-                            const ctx = getContext("2d");
-                            ctx.clearRect(0, 0, width, height);
-                            const cy = height / 2;
-                            const t = bar.morphT;
-                            const R = bar.fs(11), L = bar.fs(2);
-                            const x1 = bar.morphX1, x2 = bar.morphX2;
-                            const r1 = R * Math.cos(Math.min(t, 1) * Math.PI / 2);
-                            const r2 = R * Math.sin(Math.min(t, 1) * Math.PI / 2);
-                            ctx.fillStyle = "#ffffff";
-                            ctx.globalAlpha = 0.95;
-                            ctx.beginPath();
-                            if (r1 > 0.5) {
-                                const h = L * (r1 / R);
-                                ctx.arc(x1 - h, cy, r1, 0, Math.PI * 2);
-                                ctx.arc(x1 + h, cy, r1, 0, Math.PI * 2);
-                            }
-                            if (r2 > 0.5) {
-                                const h = L * (r2 / R);
-                                ctx.arc(x2 - h, cy, r2, 0, Math.PI * 2);
-                                ctx.arc(x2 + h, cy, r2, 0, Math.PI * 2);
-                            }
-                            const dx = Math.abs(x2 - x1);
-                            if (dx > 2) {
-                                const w = Math.sin(t * Math.PI) * Math.min(dx * 0.45, 10);
-                                if (w > 0.8) ctx.arc((x1 + x2) / 2, cy, w, 0, Math.PI * 2);
-                            }
-                            ctx.fill();
-                        }
-                    }
 
                     Row {
                         anchors.fill: parent

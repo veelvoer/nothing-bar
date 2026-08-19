@@ -342,8 +342,8 @@ hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "down" }))
 hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
 
--- Lock screen (SUPER + SHIFT + X) -> triggers the bar's lockscreen via /tmp/qs-lock
-hl.bind("SUPER + SHIFT + X", hl.dsp.exec_cmd("touch /tmp/qs-lock"))
+-- Lock screen (SUPER + SHIFT + X) -> triggers hyprlock system password lock
+hl.bind("SUPER + SHIFT + X", hl.dsp.exec_cmd("hyprlock"))
 
 -- Next workspace ID, spawns empty workspace if needed (SUPER + SHIFT + L)
 hl.bind("SUPER + SHIFT + L", hl.dsp.focus({ workspace = "+1" }))
