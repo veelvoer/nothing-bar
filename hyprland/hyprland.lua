@@ -89,7 +89,7 @@ hl.on("hyprland.start", function ()
     if p and p ~= "" and io.open(p, "r") then wall_img = p end
   end
   hl.exec_cmd("swaybg -i " .. wall_img .. " -m fill &")
-  hl.exec_cmd("qs -p $HOME/.config/quickshell/shell.qml &")
+  hl.exec_cmd("unset QT_STYLE_OVERRIDE; unset QT_QPA_PLATFORMTHEME; qs -p $HOME/.config/quickshell/shell.qml &")
   hl.exec_cmd("xbindkeys -f $HOME/.xbindkeysrc &")
 end)
 
@@ -321,8 +321,9 @@ hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
-hl.bind("ALT + Space", hl.dsp.exec_cmd("rofi -show drun -l 7"))
+hl.bind("ALT + Space", hl.dsp.exec_cmd('XDG_DATA_DIRS="$HOME/.nix-profile/share:/run/current-system/sw/share:$XDG_DATA_DIRS" rofi -show drun'))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
+hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("touch /tmp/qs-settings"))
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))

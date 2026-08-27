@@ -1,3 +1,17 @@
+configuration {
+    modi: "drun";
+    show-icons: true;
+    icon-theme: "Tela-circle-black-dark";
+    terminal: "kitty";
+    case-sensitive: false;
+    matching: "normal";
+    sort: true;
+    disable-history: false;
+    cycle: true;
+    click-to-exit: true;
+    fixed-num-lines: false;
+}
+
 * {
     bg:       #000000;
     fg:       #ffffff;
@@ -10,25 +24,26 @@
 }
 
 window {
-    width: 400;
-    location: 0;
-    xoffset: 0;
-    yoffset: 0;
+    width: 400px;
+    location: center;
     anchor: center;
+    x-offset: 0px;
+    y-offset: 0px;
     background-color: var(card);
     background-image: url("/home/warre/.config/rofi/dots.png", both);
     border-radius: 16px;
     border-color: var(border);
     border: 1px;
-    padding: 10;
+    padding: 10px;
     font: "JetBrainsMono Nerd Font 11";
 }
 
 mainbox {
-    border: 0;
-    padding: 0;
+    border: 0px;
+    padding: 0px;
     background-color: transparent;
     border-radius: 16px;
+    children: [ "inputbar", "listview" ];
 }
 
 inputbar {
@@ -36,12 +51,13 @@ inputbar {
     border-radius: 999px;
     border: 1px;
     border-color: var(border);
-    padding: 8 14;
-    spacing: 8;
+    padding: 8px 14px;
+    spacing: 8px;
     children: [ "entry" ];
 }
 
 entry {
+    background-color: transparent;
     text-color: var(fg);
     placeholder-color: var(muted);
     placeholder: "Search...";
@@ -49,21 +65,24 @@ entry {
 }
 
 listview {
-    spacing: 6;
-    padding: 10 0 0 0;
-    border: 0;
+    spacing: 6px;
+    padding: 10px 0px 0px 0px;
+    border: 0px;
     scrollbar: false;
     dynamic: true;
     columns: 1;
     lines: 7;
+    background-color: transparent;
 }
 
 element {
     border-radius: 999px;
     padding: 8px 14px;
-    spacing: 10;
-    border: 0;
+    spacing: 10px;
+    border: 0px;
     background-color: transparent;
+    /* FIX: Explicitly instruct Rofi to render icon and text side-by-side */
+    children: [ "element-icon", "element-text" ];
 }
 
 element normal.normal {
@@ -93,31 +112,17 @@ element selected.alternate {
 element-icon {
     size: 1.3em;
     background-color: transparent;
+    text-color: inherit;
     vertical-align: 0.5;
 }
 
 element-text {
     background-color: transparent;
-    text-color: var(fg);
+    text-color: inherit;
     vertical-align: 0.5;
     highlight: inherit;
 }
 
 prompt, textbox-prompt-colon, overlay, num-filtered-rows, textbox-num-sep, num-rows, case-indicator {
     enabled: false;
-}
-
-configuration {
-    modes: "drun";
-    show-icons: true;
-    icon-theme: "Tela-circle-black-dark";
-    terminal: "kitty";
-    case-sensitive: false;
-    matching: "normal";
-    sort: true;
-    disable-history: false;
-    cycle: true;
-    click-to-exit: true;
-    fixed-num-lines: false;
-    lines: 7;
 }
